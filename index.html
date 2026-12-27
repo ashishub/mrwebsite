@@ -650,10 +650,12 @@
 
 <script>
   // ---- Settings you may want to change ----
-  // To receive inquiries as emails without opening a mail app, create a free form at
-  // formspree.io (or web3forms.com) and paste its endpoint URL below.
-  // While this is empty, "Send inquiry" opens the visitor's email app, pre-filled.
-  var FORM_ENDPOINT = "";
+  // To receive inquiries as emails without opening a mail app, get a free access key at
+  // web3forms.com (it is emailed to you) and paste it between the quotes below.
+  // The key is public by design and safe to keep in this file.
+  // While it is empty, "Send inquiry" opens the visitor's email app, pre-filled.
+  var WEB3FORMS_KEY = "61da164d-1a65-46fa-a662-fe5184d74bf3";
+  var FORM_ENDPOINT = "https://api.web3forms.com/submit";
   var EMAIL = "mrwpltd@gmail.com";
   var WHATSAPP = "919842824484";
 
@@ -699,11 +701,16 @@
       form.reportValidity();
       return;
     }
-    if (FORM_ENDPOINT) {
+    if (WEB3FORMS_KEY) {
       setStatus("Sending your inquiry...");
-      fetch(FORM_ENDPOINT, { method: "POST", body: new FormData(form), headers: { "Accept": "application/json" } })
-        .then(function (r) {
-          if (!r.ok) throw new Error("bad response");
+      var payload = new FormData(form);
+      payload.append("access_key", WEB3FORMS_KEY);
+      payload.append("subject", "Website quote request: " + d.product);
+      payload.append("from_name", "Madras Refractory website");
+      fetch(FORM_ENDPOINT, { method: "POST", body: payload, headers: { "Accept": "application/json" } })
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          if (!res.success) throw new Error("not accepted");
           form.reset();
           setStatus("Inquiry sent. We will get back to you shortly.", "ok");
         })
